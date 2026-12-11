@@ -3,9 +3,13 @@ from pathlib import Path
 import importlib.util
 from urllib.parse import urlparse
 import dj_database_url
+from dotenv import load_dotenv
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Load settings from a .env file next to manage.py, if present (used on GoDaddy).
+# Variables already set in the environment take priority.
+load_dotenv(BASE_DIR / ".env")
 HAS_WHITENOISE = importlib.util.find_spec("whitenoise") is not None
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
