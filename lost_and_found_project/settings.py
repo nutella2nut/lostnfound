@@ -295,6 +295,11 @@ elif os.environ.get("EMAIL_HOST"):
     EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
     EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
     EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+elif DEBUG and os.environ.get("VERCEL") != "1":
+    # Local development: print outgoing email to the runserver console.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    EMAIL_HOST = "localhost"
+    EMAIL_HOST_USER = os.environ.get("LF_EMAIL_ADDRESS", "")
 else:
     raise RuntimeError(
         "Email is not configured. Set EMAIL_HOST (for SMTP) or MS_OAUTH_CLIENT_ID (for OAuth2). "
