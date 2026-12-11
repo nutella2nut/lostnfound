@@ -2,7 +2,7 @@
 
 TRACE is a lost-and-found management system built for The International School Bangalore (TISB). Staff photograph found items, the system uses Gemini Vision AI to auto-describe them, and students can report lost items via email. The platform handles matching, claiming, broadcasting, and archival of items across primary and secondary school divisions.
 
-**Stack:** Django 4.2, Tailwind CSS, Google Gemini Vision AI, SQLite (dev), PostgreSQL (prod/Railway).
+**Stack:** Django 4.2, Tailwind CSS, Google Gemini Vision AI, SQLite (dev), MySQL (prod).
 
 ---
 
@@ -29,7 +29,8 @@ The app will be available at `http://localhost:8000`.
 |---|---|---|
 | `DJANGO_SECRET_KEY` | Secret key | `dev-secret-key-change-me` |
 | `DJANGO_DEBUG` | Debug mode (`1` or `0`) | `1` |
-| `DATABASE_URL` | PostgreSQL URL (prod) | SQLite in dev |
+| `DATABASE_URL` | MySQL URL (prod), e.g. `mysql://user:pass@host:3306/lostnfound` | SQLite in dev |
+| `DB_SSL_CA` | Path to CA cert, if the MySQL host requires TLS | -- |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts | `localhost,127.0.0.1` |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated CSRF trusted origins | -- |
 | `RAILWAY_PUBLIC_DOMAIN` | Railway domain (auto-detected) | -- |
@@ -103,6 +104,20 @@ The app will be available at `http://localhost:8000`.
 | `DJANGO_SUPERUSER_USERNAME` | Superuser username | -- |
 | `DJANGO_SUPERUSER_EMAIL` | Superuser email | -- |
 | `DJANGO_SUPERUSER_PASSWORD` | Superuser password | -- |
+
+---
+
+## MySQL Setup (production)
+
+Requires MySQL 8.0.11+ (or MariaDB 10.4+). The `mysqlclient` driver needs native headers to build: `apt install default-libmysqlclient-dev build-essential pkg-config` on Debian/Ubuntu, or `brew install mysql-client pkg-config` on macOS (then `export PKG_CONFIG_PATH="$(brew --prefix)/opt/mysql-client/lib/pkgconfig"`).
+
+```sql
+CREATE DATABASE lostnfound CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'lostnfound'@'%' IDENTIFIED BY '<password>';
+GRANT ALL PRIVILEGES ON lostnfound.* TO 'lostnfound'@'%';
+```
+
+Then set `DATABASE_URL` and run `python manage.py migrate` and `python manage.py createsuperuser`. A fresh database has no Settings row or Microsoft token, so re-run `microsoft_oauth_setup` and re-enter the mailbox address in Settings.
 
 ---
 

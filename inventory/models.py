@@ -179,7 +179,7 @@ class StudentLostItem(models.Model):
         help_text="Display name parsed from the email From header",
     )
     source_message_id = models.CharField(
-        max_length=998,
+        max_length=255,
         blank=True,
         db_index=True,
         help_text="Email Message-ID for deduplication",

@@ -108,7 +108,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 db_index=True,
                 help_text="Email Message-ID for deduplication",
-                max_length=998,
+                max_length=255,
             ),
         ),
         migrations.AddField(

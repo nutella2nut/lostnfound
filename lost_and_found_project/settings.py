@@ -21,8 +21,8 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 # Default hosts for local development
 allowed_hosts_list = ["localhost", "127.0.0.1"]
 
-# Add Railway domain if in production (when DATABASE_URL is set, we're likely on Railway)
-if os.environ.get("DATABASE_URL"):
+# Add Railway domain if running on Railway
+if os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
     # Railway uses *.up.railway.app domains
     # Add common Railway domain patterns
     allowed_hosts_list.append("lostnfound-production.up.railway.app")
@@ -58,7 +58,6 @@ csrf_trusted_origins_list = ["http://localhost:8000", "http://127.0.0.1:8000"]
 
 # Check if we're on Railway (multiple indicators)
 is_railway = (
-    os.environ.get("DATABASE_URL") or 
     os.environ.get("RAILWAY_ENVIRONMENT") or
     os.environ.get("RAILWAY_PUBLIC_DOMAIN")
 )
@@ -172,17 +171,24 @@ TEMPLATES = [
 WSGI_APPLICATION = "lost_and_found_project.wsgi.application"
 
 # Database configuration
-# Use Supabase/Vercel PostgreSQL in production, otherwise fall back to SQLite for local development
-database_url = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL")
+# Use MySQL in production (DATABASE_URL=mysql://user:pass@host:3306/dbname),
+# otherwise fall back to SQLite for local development
+database_url = os.environ.get("DATABASE_URL")
 if database_url:
     DATABASES = {
         "default": dj_database_url.parse(
             database_url,
             conn_max_age=0 if os.environ.get("VERCEL") == "1" else 600,
-            ssl_require=True,
         )
     }
-    DATABASES["default"].get("OPTIONS", {}).pop("supa", None)
+    DATABASES["default"].setdefault("OPTIONS", {}).update({
+        "charset": "utf8mb4",
+        "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+    })
+    # Optional CA certificate for hosts that require TLS connections.
+    db_ssl_ca = os.environ.get("DB_SSL_CA")
+    if db_ssl_ca:
+        DATABASES["default"]["OPTIONS"]["ssl"] = {"ca": db_ssl_ca}
 else:
     DATABASES = {
         "default": {

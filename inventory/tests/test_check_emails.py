@@ -184,3 +184,24 @@ class InlineImageTests(TestCase):
         item = StudentLostItem.objects.get(source_message_id="<inline-test@tisb.ac.in>")
         self.assertEqual(item.images.count(), 2)
 
+
+
+class LongMessageIdTests(TestCase):
+    def _process(self, message_id):
+        msg = EmailMessage()
+        msg["From"] = "Student <student@tisb.ac.in>"
+        msg["Subject"] = "Lost red jacket"
+        msg["Message-ID"] = message_id
+        msg.set_content("Lost my jacket")
+        mail = mock.Mock()
+        mail.fetch.return_value = ("OK", [(b"1", msg.as_bytes())])
+        return Command()._process_message(mail, b"1", "tisb.ac.in")
+
+    def test_overlong_message_id_is_hashed_and_deduplicated(self):
+        long_id = "<" + "x" * 300 + "@tisb.ac.in>"
+        self.assertTrue(self._process(long_id))
+        item = StudentLostItem.objects.get()
+        self.assertTrue(item.source_message_id.startswith("hash:"))
+        self.assertLessEqual(len(item.source_message_id), 255)
+        self.assertFalse(self._process(long_id))
+        self.assertEqual(StudentLostItem.objects.count(), 1)

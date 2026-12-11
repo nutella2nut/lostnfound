@@ -349,6 +349,9 @@ class Command(BaseCommand):
                         break
             hash_input = f"{from_email}|{subject_raw}|{body_preview}|{first_attachment}"
             source_message_id = "hash:" + hashlib.sha256(hash_input.encode()).hexdigest()[:64]
+        elif len(source_message_id) > 255:
+            # Fit the indexed 255-char column; hashing keeps deduplication stable.
+            source_message_id = "hash:" + hashlib.sha256(source_message_id.encode()).hexdigest()[:64]
 
         if StudentLostItem.objects.filter(source_message_id=source_message_id).exists():
             logger.info("Duplicate message, skipping: %s", source_message_id[:80])
