@@ -109,7 +109,7 @@ The app will be available at `http://localhost:8000`.
 
 ## MySQL Setup (production)
 
-Requires MySQL 8.0.11+ (or MariaDB 10.4+). The `mysqlclient` driver needs native headers to build: `apt install default-libmysqlclient-dev build-essential pkg-config` on Debian/Ubuntu, or `brew install mysql-client pkg-config` on macOS (then `export PKG_CONFIG_PATH="$(brew --prefix)/opt/mysql-client/lib/pkgconfig"`).
+Requires MySQL 8.0.11+ (or MariaDB 10.4+). The driver is PyMySQL (pure Python, no compiler needed), so it installs on GoDaddy shared hosting. On cPanel, the app starts from `passenger_wsgi.py` via *Setup Python App*.
 
 ```sql
 CREATE DATABASE lostnfound CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

@@ -175,6 +175,11 @@ WSGI_APPLICATION = "lost_and_found_project.wsgi.application"
 # otherwise fall back to SQLite for local development
 database_url = os.environ.get("DATABASE_URL")
 if database_url:
+    # PyMySQL is pure Python (no compiler needed on shared hosting); register it
+    # under the MySQLdb name that Django's MySQL backend imports.
+    import pymysql
+
+    pymysql.install_as_MySQLdb()
     DATABASES = {
         "default": dj_database_url.parse(
             database_url,
